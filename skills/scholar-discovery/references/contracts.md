@@ -121,7 +121,10 @@ reason. Every candidate remains `discovery_only: true` and
 
 ## `ScholarDiscoveryRequestSet/v1`
 
-```json
+This outline omits the nested request bodies. Supply complete
+[`ScholarDiscoveryRequest/v1`](#scholardiscoveryrequestv1) objects before computing the digest.
+
+```text
 {
   "schema": "ScholarDiscoveryRequestSet/v1",
   "schema_version": "v1",

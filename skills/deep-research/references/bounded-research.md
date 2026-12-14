@@ -9,8 +9,7 @@ still uses the core loop and its specialist owners.
 For a small documentation, specification, or source-version check, inspect the
 relevant primary artifacts in the controller. Delegate when the branch can run
 independently while the controller does useful work, or needs a distinct tool
-context. Follow the host's delegation and tool policies; a research label alone
-does not justify parallel searches of the same source.
+context. Avoid sending the same search to several workers.
 
 Choose the owner of the fact: specifications for normative behavior, released
 documentation for supported interfaces, commit-bound source for implementation,
@@ -23,15 +22,16 @@ but cannot establish its scientific claims.
 
 ## Compact branch brief
 
-Use the existing action or worker card, with only the fields needed for this
-branch. This is a human-readable handoff, not a new machine schema:
+Use a fresh context for each authorized worker. Provide the minimum necessary
+information in the existing action or worker card. Keep private material within
+the approved source and execution boundaries.
 
 ```text
 question or gap, intended use, and acceptance criteria
 scope and version/date bounds
 allowed sources and execution permissions
 existing source/query/action IDs and inherited budget
-requested output and authorized workspace, if any
+absolute working directory, permitted writes and requested output
 specialist owner artifacts required for the downstream stage
 stop condition and what to return if access or budget fails
 ```
@@ -39,8 +39,13 @@ stop condition and what to return if access or budget fails
 Assign one source or query lineage and separate draft output to each worker;
 keep shared ledger, search-history, and network writes with the coordinating
 owner. Specialist execution authorization and replay requirements still apply.
-The worker cannot approve another source domain, enlarge scope, declare a stage
-complete, or turn its own narration into independent review.
+A worker handles its own assignment without further delegation. It cannot
+approve a new source domain, expand the budget or sign off on its own work.
+
+After an interruption, check the original run handle and inspect existing
+outputs before spending more of the budget. Preserve recovery material when
+the outcome is unknown. Report the missing evidence and avoid replaying an
+unresolved request. Track execution, evidence acceptance and cleanup separately.
 
 ## Cited findings view
 

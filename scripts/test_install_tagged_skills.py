@@ -3165,6 +3165,34 @@ class InstallTaggedSkillsTests(unittest.TestCase):
                     args = module.parse_args()
             self.assertEqual(Path(args.skills_root), custom_home / "skills")
             self.assertEqual(Path(args.backup_root), custom_home / "skill-backups")
+            self.assertEqual(args.required_skills, module.DEFAULT_SKILLS)
+
+    def test_cli_forwards_only_explicit_core_skills(self) -> None:
+        selection = ("deep-research", "learn-from-papers")
+        argv = ["installer", "--tag", "v0.8.4", "--skill", selection[0], "--skill", selection[1]]
+        receipt = dict(tag="v0.8.4", tag_object="test", backup_root="backup", installed_manifest={})
+        with (
+            patch.object(sys, "argv", argv),
+            patch.object(module, "install_tagged_skills", return_value=receipt) as install,
+            patch("builtins.print"),
+        ):
+            self.assertEqual(module.main(), 0)
+        install.assert_called_once()
+        self.assertEqual(install.call_args.kwargs["required_skills"], selection)
+
+    def test_cli_blocks_invalid_or_duplicate_selections_before_install(self) -> None:
+        for name in ("../outside", "unknown", "deep-research", "zotero-declarative-bridge"):
+            argv = ["installer", "--tag", "v0.8.4", "--skill", "deep-research", "--skill", name]
+            with (
+                self.subTest(name=name),
+                patch.object(sys, "argv", argv),
+                patch.object(module, "install_tagged_skills") as install,
+                patch.object(sys, "stderr"),
+            ):
+                with self.assertRaises(SystemExit) as exit_info:
+                    module.main()
+                self.assertEqual(exit_info.exception.code, 2)
+                install.assert_not_called()
 
 
 class RootAliasLocatorTests(unittest.TestCase):
@@ -3189,6 +3217,47 @@ class RootAliasLocatorTests(unittest.TestCase):
     def _reject(self, *blocks: str) -> None:
         with self.assertRaises(module.InstallerError):
             self._parse(*blocks)
+
+    def test_codex_tool_metadata_is_separate_from_skill_messages(self) -> None:
+        tools = {
+            "type": "additional_tools",
+            "id": "test-tools",
+            "role": "developer",
+            "tools": [
+                {"type": "namespace", "name": "demo", "description": "test", "tools": []}
+            ],
+        }
+        messages = json.loads(_developer_text_payload(self.text))
+        locators = module._parse_locator_output(
+            json.dumps([tools, *messages]), self.skills_root, SELECTED_RESEARCH_SKILLS
+        )
+        self.assertEqual(locators, self._parse(self.text))
+
+    def test_tool_metadata_cannot_supply_or_mask_locators(self) -> None:
+        tools = {
+            "type": "additional_tools",
+            "id": "test-tools",
+            "role": "developer",
+            "tools": [{"type": "namespace", "name": "demo", "description": "", "tools": []}],
+        }
+        messages = json.loads(_developer_text_payload(self.text))
+        for overrides in (
+            {"role": "user"}, {"id": ""}, {"tools": []}, {"tools": "invalid"},
+            {"tools": [None]}, {"tools": [{}]}, {"content": messages[0]["content"]},
+            {"tools": [dict(tools["tools"][0], description=self.text)]},
+            {"type": "unknown"},
+        ):
+            with self.subTest(fields=tuple(overrides)), self.assertRaises(module.InstallerError):
+                module._parse_locator_output(
+                    json.dumps([dict(tools, **overrides), *messages]),
+                    self.skills_root,
+                    SELECTED_RESEARCH_SKILLS,
+                )
+        for items in ([tools], [tools, *messages, *messages]):
+            with self.assertRaises(module.InstallerError):
+                module._parse_locator_output(
+                    json.dumps(items), self.skills_root, SELECTED_RESEARCH_SKILLS
+                )
 
     def test_root_alias_accepts_multiple_roots_and_unrelated_skills(self) -> None:
         unrelated_root = self.tmp_path / "other_skills"

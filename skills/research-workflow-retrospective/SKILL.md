@@ -69,19 +69,22 @@ weaken independent review or raw-byte trust boundaries to save coordination time
 
 ### 4. Compile the deterministic review
 
-Create a private `ResearchWorkflowEvidenceBundle/v1`, then run:
+Run from this skill directory with a private `ResearchWorkflowEvidenceBundle/v1`.
+Set `BUNDLE_SHA256` from the independently pinned bundle before building.
+Before validation, set `REVIEW_SHA256` from the independently pinned review.
+Both pins must be 64 lowercase hexadecimal characters.
 
 ```bash
 python scripts/workflow_retrospective.py build \
   --bundle /private/workflow-evidence-bundle.v1.json \
-  --expected-bundle-sha256 <64-lowercase-hex> \
+  --expected-bundle-sha256 "${BUNDLE_SHA256:?}" \
   --output /private/research-workflow-review.v1.json
 
 python scripts/workflow_retrospective.py validate \
   --bundle /private/workflow-evidence-bundle.v1.json \
   --review /private/research-workflow-review.v1.json \
-  --expected-bundle-sha256 <64-lowercase-hex> \
-  --expected-review-sha256 <64-lowercase-hex>
+  --expected-bundle-sha256 "${BUNDLE_SHA256:?}" \
+  --expected-review-sha256 "${REVIEW_SHA256:?}"
 ```
 
 `build` first requires the caller's external raw bundle pin, then reopens every

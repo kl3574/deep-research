@@ -70,10 +70,7 @@ DEFAULT_SKILLS = (
     "scholarly-source-acquisition",
 )
 
-DEFAULT_PROMPT = (
-    "Use $deep-research and only confirm the following 12 SKILL.md locators appear "
-    "exactly once."
-)
+DEFAULT_PROMPT = "Check the selected skill locators for this installation."
 
 CommandRunner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
@@ -918,6 +915,32 @@ def _expand_skill_locator(location: str, roots: Mapping[str, str]) -> str:
     return _absolute_canonical_path(root + separator + suffix)
 
 
+def _validate_tool_metadata(item: Mapping[str, object]) -> None:
+    """Codex 0.177.4 emits a developer tool catalog outside message content."""
+    tools = item.get("tools")
+    if (
+        set(item) != {"type", "id", "role", "tools"}
+        or item["role"] != "developer"
+        or not isinstance(item["id"], str)
+        or not item["id"].strip()
+        or not isinstance(tools, list)
+        or not tools
+        or not all(
+            isinstance(tool, Mapping)
+            and tool.get("type") == "namespace"
+            and isinstance(tool.get("name"), str)
+            and tool["name"].strip()
+            and isinstance(tool.get("tools"), list)
+            for tool in tools
+        )
+    ):
+        raise InstallerError("invalid Codex additional_tools record")
+    # Descriptions and nested schemas must never provide skill bindings.
+    encoded = json.dumps(item)
+    if "(file: " in encoded or "### Skill roots" in encoded:
+        raise InstallerError("unexpected skill binding in tool metadata")
+
+
 def _parse_locator_output_impl(
     output: str, skills_root: Path, skills: Iterable[str]
 ) -> list[str]:
@@ -945,6 +968,9 @@ def _parse_locator_output_impl(
             raise InstallerError(
                 "codex debug prompt-input output contains non-object item"
             )
+        if item.get("type") == "additional_tools":
+            _validate_tool_metadata(item)
+            continue
         content = item.get("content")
         if isinstance(content, Mapping):
             input_text = content.get("input_text")
@@ -1805,6 +1831,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--tag", required=True, help="annotated git tag to install")
     parser.add_argument(
+        "--skill",
+        action="append",
+        choices=DEFAULT_SKILLS,
+        help="install only this core skill (repeat to select several, default: all core skills)",
+    )
+    parser.add_argument(
         "--repo",
         default=str(Path(__file__).resolve().parent.parent),
         help="repository path",
@@ -1819,13 +1851,18 @@ def parse_args() -> argparse.Namespace:
         default=str(codex_home / "skill-backups"),
         help="backup parent directory outside loader root",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.skill and len(set(args.skill)) != len(args.skill):
+        parser.error("each --skill may be selected only once")
+    args.required_skills = tuple(args.skill) if args.skill else DEFAULT_SKILLS
+    return args
 
 
 def main() -> int:
     args = parse_args()
     result = install_tagged_skills(
         tag=args.tag,
+        required_skills=args.required_skills,
         repo_root=Path(args.repo),
         skills_root=Path(args.skills_root),
         backup_root=Path(args.backup_root),

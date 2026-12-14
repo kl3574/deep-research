@@ -12,18 +12,16 @@ requires a prespecified protocol.
 
 ## Bounded investigation and delegation
 
-For a finite technical, documentation, or source-version question, use
-[bounded-research.md](references/bounded-research.md). Inspect the source that
-owns each requested fact and return a concise cited answer; use a background
-worker only when an independent task or continued foreground work justifies it.
-This route does not require a field map, knowledge network, or durable ledger
-unless the requested task needs one. It cannot bypass academic full-text,
-owner-artifact, citation-audit, or delivery gates when those apply.
+For a finite technical or version question, check the primary sources and
+return a cited answer using [bounded research](references/bounded-research.md).
+Create a map, network or durable ledger only when the task calls for one.
+Broader investigations use the core loop below. Academic full-text, specialist
+artifact, citation-audit and delivery requirements still apply.
 
-For broader research, use the core loop below. When delegating a discovery or
-reading branch, bind the question, allowed sources, acceptance criteria, output
-location, and required owner artifacts before spawning. A readable findings
-note is a view of the inspected evidence, not authority to close a stage.
+Before any delegation, check the host's authorization and routing instructions.
+Use the [branch brief](references/bounded-research.md#compact-branch-brief)
+for independent work. The controller checks the sources and required artifacts
+before accepting a result. A worker's summary alone cannot close a stage.
 
 ## Core loop
 

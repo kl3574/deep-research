@@ -100,19 +100,11 @@ reserve dynamic swarm behavior for breadth-first work whose expected gain
 justifies its coordination and token cost. Record the critical path, not only
 total calls.
 
-For compact delegation briefs and readable findings, use
-[bounded-research.md](bounded-research.md). Do not spawn a worker solely because
-the task is called research; keep small dependent investigations in the controller.
-
-Parallelize independent gaps or independent retrieval routes, not several agents
-editing the same ledger row. Give each worker:
-
-- one gap and an explicit acceptance criterion;
-- a source/route boundary and a search or action budget;
-- a local output card containing inspected identities, locators, exclusions,
-  errors, and remaining uncertainty;
-- no authority to change scope, write outside the approved workspace, or declare
-  the whole run complete.
+For each authorized worker, use one independent gap or retrieval route and
+the [branch brief](bounded-research.md#compact-branch-brief). Require a local
+output card with source identities, locators, exclusions, errors and remaining
+uncertainty. Keep dependent investigation and shared ledger writes with the
+controller.
 
 Merge centrally. Deduplicate underlying studies and artifacts, reconcile versions,
 and preserve disagreements. One failed branch does not discard successful branches,
